@@ -408,6 +408,7 @@ class JoinScreen(Screen):
                     self.game.session.client = client
                     self.game.session.connection = client.connection
                     self.game.session.isHost = False
+                    self.game.session.setGameMode("join")
                     self.game.session.start()
                     self.waiting = True
                 else:
