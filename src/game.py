@@ -45,8 +45,7 @@ class Game:
         #This dictionary stores all of the screens we can switch between
         self.screens = {
             "menu": MainMenu(self, self.startGame),
-            "t1": TestScreen1(self),
-            "t2": TestScreen2(self),
+            "select": GameSelectionScreen(self),
             "host": HostScreen(self),
             "transition": TransitionScreen(self),
             "join": JoinScreen(self),
@@ -65,17 +64,17 @@ class Game:
         self.switchScreen("transition")
 
     #this starts a game
-    def startGame(self, gameMode):
+    def startGame(self, gameMode, sessionSize=6):
         self.session.setGameMode(gameMode)
-        self.session.start()
-        if gameMode == "single_player":
-            self.switchScreen("t1")
+        self.session.start(sessionSize)
+        if self.session.isSingle():
+            self.switchScreen("select")
         else:
             #John Platkowski - 11/8/2026
             #Open a server and wait for the other player before continuing
             self.session.host()
             self.switchScreen("host")
-        
+
     #Trey Timko - 11/6/2026 & Joshua - 11/19/2026
     #function that takes the selected minigame and starts it
     def startMinigame(self, name=None, seed = None):

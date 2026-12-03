@@ -15,6 +15,7 @@ from GameResult import GameResult
 class Session:
     def __init__(self):
         self.connection = None
+        self.sessionSize = 6
         self.players = []
         self.minigames = [] #list with random order of event games
         self.server = ""
@@ -47,7 +48,8 @@ class Session:
         self.players.append(player)
 
     # Start a new session
-    def start(self):
+    def start(self, sessionSize = 6):
+        self.sessionSize = sessionSize
         self.players = []
         self.roundNumber = 1
         self.minigames = []
@@ -65,7 +67,7 @@ class Session:
 
     # Advance to the next round
     def nextRound(self):
-        if self.roundNumber < 6:
+        if self.roundNumber < self.sessionSize:
             self.roundNumber += 1
             return True
         
@@ -73,7 +75,7 @@ class Session:
 
     # Check whether the session has finished
     def isOver(self):
-        return self.roundNumber >= 6
+        return self.roundNumber >= self.sessionSize
 
     # Set the selected game mode
     def setGameMode(self, gameMode):

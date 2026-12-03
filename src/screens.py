@@ -34,24 +34,25 @@ class Screen:
 #Feel free to delete them or repurpose them into actual screens
 
 # Simple minigame selector for testing individual games
-class TestScreen1(Screen):
+class GameSelectionScreen(Screen):
     def __init__(self, game):
         super().__init__(game)
         self.titleFont = pygame.font.Font(None, 56)
         self.buttonFont = pygame.font.Font(None, 36)
-
-        self.minigameNames = ["RPS", "Maze", "Reaction", "Minesweeper", "Pizza Cutting"]
         self.minigameNames = list(game.session.minigame_classes.keys())
         # Create one button for each registered minigame
         self.buttons = {}
         for i, name in enumerate(self.minigameNames):
             self.buttons[name] = pygame.Rect(200+(i%2)*210, 120 + (i//2) * 50, 190, 35)
+        self.randomButton = pygame.Rect(300, 300, 200, 45)
 
     def handleEvent(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for name, button in self.buttons.items():
                 if button.collidepoint(event.pos):
                     self.game.startMinigame(name)
+            if self.randomButton.collidepoint(event.pos):
+                self.game.startMinigame()
 
     def draw(self, surface):
         surface.fill((30, 30, 50))
@@ -68,17 +69,28 @@ class TestScreen1(Screen):
                 name, True, (255, 255, 255)
             )
             surface.blit(text, text.get_rect(center=button.center))
+        
+        # Draw random button
+        pygame.draw.rect(surface, (50, 150, 100), self.randomButton)
+
+        randomText = self.buttonFont.render(
+            "Random Minigame", True, (255, 255, 255)
+        )
+        surface.blit(
+            randomText,
+            randomText.get_rect(center=self.randomButton.center)
+        )
 
 
 
-class TestScreen2(Screen):
-    #Pressing any key changes to the other test screen
-    def handleEvent(self, event):
-        if event.type == pygame.KEYDOWN:
-            self.game.startTransition("Pizza Cutting", 2, "t1")
+# class TestScreen2(Screen):
+#     #Pressing any key changes to the other test screen
+#     def handleEvent(self, event):
+#         if event.type == pygame.KEYDOWN:
+#             self.game.startTransition("Pizza Cutting", 2, "t1")
 
-    def draw(self, surface):
-        surface.fill((0, 0, 255))
+#     def draw(self, surface):
+#         surface.fill((0, 0, 255))
 
 #Prologue Comment
 #Module: screens.py
@@ -98,14 +110,18 @@ class MainMenu(Screen):
         self.titleFont = pygame.font.Font(None, 64)
         self.buttonFont = pygame.font.Font(None, 40)
 
-        self.singleButton = pygame.Rect(250, 120, 300, 70)
-        self.hostButton = pygame.Rect(250, 210, 300, 70)
-        self.joinButton = pygame.Rect(250, 300, 300, 70)
+        self.singleButton = pygame.Rect(250, 110, 300, 60)
+        self.randomButton = pygame.Rect(250, 185, 300, 60)
+        self.hostButton = pygame.Rect(250, 260, 300, 60)
+        self.joinButton = pygame.Rect(250, 335, 300, 60)
 
     def handleEvent(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.singleButton.collidepoint(event.pos):
-                self.startGameCallback("single_player")
+                self.startGameCallback("single_player", 1)
+
+            elif self.randomButton.collidepoint(event.pos):
+                self.startGameCallback("single_player", 6)
 
             elif self.hostButton.collidepoint(event.pos):
                 self.startGameCallback("host")
@@ -122,11 +138,15 @@ class MainMenu(Screen):
         surface.blit(title, (250, 50))
 
         pygame.draw.rect(surface, (50, 100, 200), self.singleButton)
+        pygame.draw.rect(surface, (50, 100, 200), self.randomButton)
         pygame.draw.rect(surface, (50, 100, 200), self.hostButton)
         pygame.draw.rect(surface, (50, 100, 200), self.joinButton)
 
         singleText = self.buttonFont.render(
-            "Single Player", True, (255, 255, 255)
+            "Single Game", True, (255, 255, 255)
+        )
+        randomText = self.buttonFont.render(
+            "Session", True, (255, 255, 255)
         )
         hostText = self.buttonFont.render(
             "Host Game", True, (255, 255, 255)
@@ -135,9 +155,10 @@ class MainMenu(Screen):
             "Join Game", True, (255, 255, 255)
         )
 
-        surface.blit(singleText, (300, 140))
-        surface.blit(hostText, (320, 230))
-        surface.blit(joinText, (320, 320))
+        surface.blit(singleText, singleText.get_rect(center=self.singleButton.center))
+        surface.blit(randomText, randomText.get_rect(center=self.randomButton.center))
+        surface.blit(hostText, hostText.get_rect(center=self.hostButton.center))
+        surface.blit(joinText, joinText.get_rect(center=self.joinButton.center))
 
 
 
