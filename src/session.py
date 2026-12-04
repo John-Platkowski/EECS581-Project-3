@@ -6,6 +6,7 @@ from reaction import Reaction
 from minesweeper import Minesweeper
 from pizzacutting import PizzaCutting
 from simon import Simon
+from ddr import DDR
 import random
 from GameResult import GameResult
 
@@ -41,6 +42,7 @@ class Session:
             "Minesweeper": Minesweeper,
             "Pizza Cutting": PizzaCutting,
             "Simon": Simon,
+            "DDR": DDR,
         }
     # John - 12/04/2026
     # Difficulty rises with each completed section
