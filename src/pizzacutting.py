@@ -87,7 +87,7 @@ class PizzaCutting(Minigame):
         return pizza
 
     def start(self):
-        self.totalSlices = self.rng.randint(3, 10)
+        self.totalSlices = self.rng.randint(2, 7)+self.difficulty-1
         self.expectedAngle = 360.0 / self.totalSlices
 
         self.rotation = 0.0
