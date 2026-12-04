@@ -76,6 +76,23 @@ def getIP():
         s.close()
         return "127.0.0.1"
 
+
+#Jack Larson 12/4/2026
+#added code conversion for ips
+def getGameCode(ip):
+    hexval = ""
+    for seg in ip.split('.'):
+        hexval += f"{int(seg):02X}"
+    return hexval.upper()
+
+def decodeIP(code):
+    segs = []
+    for i in range(4):
+       segs.append(str(int(code[i*2:i*2+2],16)))
+    return ".".join(segs)
+
+
+
 #Tyler Oswald - November 13th
 #This class handles sending and receiving messages
 class Connection:

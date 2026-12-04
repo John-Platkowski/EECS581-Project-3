@@ -1,7 +1,7 @@
 import pygame
 import math
 from gameinfo import GameInfo
-from network import getIP
+from network import decodeIP, getGameCode, getIP
 from network import Client
 
 #Nickan Safi 11/20/2026
@@ -382,6 +382,7 @@ class HostScreen(Screen):
         super().__init__(game)
         self.font = pygame.font.Font(None, 48)
         self.sID = getIP()
+        self.gameCode = getGameCode(self.sID)
 
     #Tyler - 12/4/2026
     #Handle back button input
@@ -403,8 +404,10 @@ class HostScreen(Screen):
 
         #Trey - 11/13/2026
         #show the id text
-        idText = self.font.render("Session ID: " + self.sID, True, (255, 255, 255))
+        idText = self.font.render("Session IP: " + self.sID, True, (255, 255, 255))
         surface.blit(idText, idText.get_rect(center=(400, 260)))
+        idText = self.font.render("Session Code: " + self.gameCode, True, (255, 255, 255))
+        surface.blit(idText, idText.get_rect(center=(400, 300)))
         self.drawBackButton(surface)
 
 #Trey - 11/13/2026
@@ -425,6 +428,8 @@ class JoinScreen(Screen):
                 self.sessionID = self.sessionID[:-1]
                 self.error = ""
             elif event.key == pygame.K_RETURN:
+                if '.' not in self.sessionID:
+                    self.sessionID = decodeIP(self.sessionID)
                 client = Client(self.sessionID)
                 if client.connect():
                     self.game.session.client = client
@@ -435,8 +440,8 @@ class JoinScreen(Screen):
                     self.waiting = True
                 else:
                     self.error = "Connection failed"
-            elif event.unicode in "0123456789.":
-                self.sessionID += event.unicode
+            elif event.unicode in "0123456789." or event.unicode.isalpha():
+                self.sessionID += event.unicode.upper()
                 self.error= ""
     #Tyler - 12/4/2026
     #Clear states
@@ -458,7 +463,7 @@ class JoinScreen(Screen):
             self.drawBackButton(surface)
             return
 
-        prompt = self.font.render("Enter session ID:", True, (255, 255, 255))
+        prompt = self.font.render("Enter session IP or Code:", True, (255, 255, 255))
         surface.blit(prompt, prompt.get_rect(center=(400, 160)))
 
         typed = self.font.render(self.sessionID, True, (255, 255, 255))
