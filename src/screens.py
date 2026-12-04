@@ -4,9 +4,6 @@ from gameinfo import GameInfo
 from network import decodeIP, getGameCode, getIP
 from network import Client
 
-#Nickan Safi 11/20/2026
-#Change text depending on whether the game has finished
-
 #Tyler Oswald - 11/5/2026
 #This is a base class that other screens can inherit from
 class Screen:
@@ -273,22 +270,15 @@ class InstructionScreen(Screen):
 #for a few seconds before moving to the actual instructions
 #Also intentionally breaks some zoom features so that the zoom intro plays
 #and then then outro plays during instructions
-
-#Nickan Safi 11/20/2026
-#Get text values from the game
 class ResultsScreen(InstructionScreen):
     def __init__(self, game, minigame):
         super().__init__(game, minigame)
         self.timeLeft = 3
-        self.added = False
         
     #Lena Palmieri - 11/12/2026
     #Updates timings for all phases of the animation
     def update(self, dt):
         elapsed = pygame.time.get_ticks() - self.phase_start
-        if self.game.roundFinished and not self.added:
-            self.timeLeft += 3
-            self.added = True
 
         if self.phase == "enter":
             if elapsed >= self.enter_duration:
@@ -298,18 +288,18 @@ class ResultsScreen(InstructionScreen):
         elif self.phase == "wait":
             self.timeLeft -= dt
 
-            if self.timeLeft <= 0 and not self.game.roundFinished:
+            if self.timeLeft <= 0:
                 self.game.switchScreen("instructions")
 
     def draw(self, surface):
         self.virtual_surface.fill((30, 30, 50))
 
-        titleText = ("Round " + str(self.game.session.roundNumber)) if not self.game.roundFinished else ("Finished " + self.minigame.title)
+        titleText = "Round " + str(self.game.session.roundNumber)
 
         title = self.titleFont.render(titleText, True, (255, 255, 255))
         self.virtual_surface.blit(title, title.get_rect(center=(400, 80)))
 
-        resultsText = ("Progress: " + str(self.minigame.result.progress) + "\nScore: " + str(self.minigame.result.score) + "\nTime: " + str(self.minigame.result.score)) if self.game.roundFinished else ("Get Ready!")
+        resultsText = "Get Ready!"
         
 
         if len(self.game.session.lastResults) > 0:
@@ -622,6 +612,7 @@ class GameOverScreen(Screen):
             status = "Waiting"
         else:
             status = ""
+            self.drawFromResults(surface)
 
         if status:
             text = self.textFont.render(status, True, (255, 220, 0))
@@ -635,4 +626,43 @@ class GameOverScreen(Screen):
         menuText = self.buttonFont.render("Main Menu", True, (255, 255, 255))
         surface.blit(rematchText, rematchText.get_rect(center=self.rematchButton.center))
         surface.blit(menuText, menuText.get_rect(center=self.menuButton.center))
+
+    def drawFromResults(self, surface):
+        player = 0 if self.game.session.isHost else 1
+
+        resultsText = ""
         
+
+        if len(self.game.session.lastResults) > 0:
+            resultA = self.game.session.lastResults[player]
+            resultB = self.game.session.lastResults[1-player]
+            
+            if resultA < resultB:
+                resultsText += "ROUND LOST"
+            elif resultB < resultA:
+                resultsText += "ROUND WON"
+            else:
+                resultsText += "ROUND TIED"
+
+            resultsText += "\nLIVES LEFT: " + str(self.game.session.players[player].lives)
+            resultsText += " VS " + str(self.game.session.players[1-player].lives)
+
+            if resultA.completed != resultB.completed:
+                resultsText += "\nYou Finished: " + str(resultA.completed)
+                resultsText += "\nOpponent Finished: " + str(resultB.completed)
+            elif resultA.score != resultB.score:
+                resultsText += "\nYour Score: " + str(resultA.score)
+                resultsText += "\nOpponent's Score: " + str(resultB.score)
+            elif resultA.progress != resultB.progress:
+                resultsText += "\nYour Progress: " + str(round(resultA.progress*100))
+                resultsText += "\nOpponent's Progress: " + str(round(resultB.progress*100))
+            elif resultA.time != resultB.time:
+                resultsText += "\nYour Time: " + str(resultA.time)
+                resultsText += "\nOpponent's Time: " + str(resultB.time)
+        
+
+        y = 130
+        for line in resultsText.split("\n"):
+            text = self.textFont.render(line, True, (255, 255, 255))
+            surface.blit(text, text.get_rect(center=(400, y)))
+            y += 35
