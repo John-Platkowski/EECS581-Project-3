@@ -19,7 +19,6 @@ class Session:
         self.players = []
         self.minigames = [] #list with random order of event games
         self.server = ""
-        self.difficulty = 1
         self.roundNumber = 0
         self.single = False
         self.gameMode = ""
@@ -43,6 +42,11 @@ class Session:
             "Pizza Cutting": PizzaCutting,
             "Simon": Simon,
         }
+    # John - 12/04/2026
+    # Difficulty rises with each completed section
+    @property # This allows difficulty to be accessed as an attribute; do not access difficulty as a method
+    def difficulty(self):
+        return max(1, self.roundNumber)
 
     # Add players to the session
     def addPlayer(self, player):
@@ -57,7 +61,6 @@ class Session:
         self.clearResults()
         self.lastResults = {}
         self.rematchReady = set()
-        self.difficulty = 1
 
         player1 = Player("Player 1", 0, 3)
         self.addPlayer(player1)

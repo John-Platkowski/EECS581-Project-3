@@ -59,7 +59,7 @@ class Reaction(Minigame):
     def spawnSquare(self):
         width, height = self.game.surface.get_size()
 
-        if self.difficulty == 3:
+        if self.difficulty >= 3:
             self.squareSize = random.randint(50, 200)
         else:
             self.squareSize = 200
@@ -67,11 +67,11 @@ class Reaction(Minigame):
         center_x = width // 2
         center_y = height // 2
 
-        if self.difficulty == 3:
+        if self.difficulty >= 3:
             rand_x = random.randint(max(0, center_x - 300), min(width - self.squareSize, center_x + 300))
             rand_y = random.randint(max(0, center_y - 200), min(height - self.squareSize, center_y + 200))
 
-        elif self.difficulty == 2:
+        elif self.difficulty >= 2:
             rand_x = random.randint(max(0, center_x - 200), min(width - self.squareSize, center_x + 200))
             rand_y = random.randint(max(0, center_y - 100), min(height - self.squareSize, center_y + 100))
 
