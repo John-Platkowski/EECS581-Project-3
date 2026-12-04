@@ -15,6 +15,7 @@ class Simon(Minigame):
         self.state = "showing"
         self.position = 0
         self.timer = 0.6
+        self.pressTimer = 0
         self.curColor = None
         self.buttons = {
             "red":    pygame.Rect(250, 80, 140, 120),
@@ -53,6 +54,8 @@ class Simon(Minigame):
                 clicked = name
         if clicked is None:
             return
+        self.curColor = clicked
+        self.pressTimer = 0.2
         if clicked == self.sequence[self.position]:
             self.position += 1
             self.result.score = self.position
@@ -81,6 +84,10 @@ class Simon(Minigame):
                     self.curColor = None
                     self.position = 0
                     self.state = "input"
+        elif self.pressTimer > 0:
+            self.pressTimer -= dt
+            if self.pressTimer <= 0:
+                self.curColor = None
 
 
     def draw(self, surface):
