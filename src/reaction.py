@@ -42,6 +42,10 @@ class Reaction(Minigame):
         self.reactionTimes = []
         self.bestTime = None
         self.currentTime = None
+
+        #Jack Larson 12/4/2026
+        #fix ties, default to tie and then untie when a winner is chosen
+        self.result.tied = True
         
         self.startRound()
 
@@ -99,13 +103,21 @@ class Reaction(Minigame):
     def determineWin(self):
         if self.bestTime is None or self.opponentTime is None:
             return
+        
+        #Jack Larson 12/4/2026
+        #fix ties randomly picking a winner based on time
         if self.bestTime < self.opponentTime:
+            self.result.tied = False
             self.result.score = 1
         elif self.bestTime == self.opponentTime:
             self.result.score = 0
         else:
+            self.result.tied = False
             self.result.score = -1
-        self.finish()
+
+        #Each client should finish themselves, this just allowed someone to get a decent score and then spam through
+        #remaining tries to force the other player to have less attempts
+        #self.finish()
 
     def recordTime(self):
         reactionTime = (time.perf_counter() - self.reactionStartTime) * 1000

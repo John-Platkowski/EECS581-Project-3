@@ -117,6 +117,9 @@ class PizzaCutting(Minigame):
         if len(self.cuts) >= self.totalSlices:
             self.calculateAccuracy()
             self.state = "results"
+            #Jack Larson 12/4/2026
+            #fixed scoring
+            self.result.score = self.overallAccuracy
             self.finish(True)
 
     def calculateAccuracy(self):

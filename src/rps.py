@@ -78,6 +78,10 @@ class RPS(Minigame):
         self.outcome = rpsOutcome(self.choice, self.opponentChoice)
         #Normalize results
         self.result.score = 1 if self.outcome == 1 else 0
+        #Jack Larson 12/4/2026
+        #fix ties randomly picking a winner based on time
+        if self.outcome == 0:
+            self.result.tied = True
         self.finish()
 
     def draw(self, surface):
