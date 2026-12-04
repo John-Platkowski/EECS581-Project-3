@@ -93,6 +93,7 @@ class Reaction(Minigame):
             self.state = "game_over"
             if not self.game.session.isSingle():
                 self.game.session.send({"type": "reaction_time", "time": self.bestTime})
+                self.determineWin()
             self.finish(True)
 
     def handleNetMessage(self, message):
