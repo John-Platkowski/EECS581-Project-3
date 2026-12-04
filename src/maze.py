@@ -18,8 +18,9 @@ class Maze(Minigame):
         self.cellSize = 30
         self.font = pygame.font.Font(None, 32)
 
-        self.rows = 11
-        self.cols = 11
+        # Dimensions must stay odd for the generator
+        self.rows = min(11 + 2 * (difficulty - 1), 21)
+        self.cols = min(11 + 4 * (difficulty - 1), 41)
 
         # Generate the maze
         self.maze = generateMaze(self.rows, self.cols, seed)
@@ -28,6 +29,7 @@ class Maze(Minigame):
         self.playerPosition = self.findStart()
         self.opponentPosition = self.playerPosition
         self.destination = self.findDestination()
+        self.portals = [(x, y) for y, row in enumerate(self.maze) for x, cell in enumerate(row) if cell == 4]
 
     # Finds the starting position in the maze
     def findStart(self):
@@ -72,6 +74,11 @@ class Maze(Minigame):
             return
 
         self.playerPosition = (newX, newY)
+
+        # Portals come in pairs; stepping on one jumps to the other
+        if self.playerPosition in self.portals and len(self.portals) == 2:
+            self.playerPosition = self.portals[1 - self.portals.index(self.playerPosition)]
+
         if not self.game.session.isSingle():
             self.game.session.send({"type": "maze_position", "position": self.playerPosition})
 
@@ -87,6 +94,9 @@ class Maze(Minigame):
 
     def draw(self, surface):
         surface.fill((30, 30, 50))
+
+        # Shrink cells so larger mazes still fit the window (leaving room for the info bar)
+        self.cellSize = max(4, min(30, surface.get_width() // self.cols, (surface.get_height() - 60) // self.rows))
 
         # Center the maze within the game window
         mazeWidth = self.cols * self.cellSize
@@ -106,6 +116,8 @@ class Maze(Minigame):
 
                 if self.maze[y][x] == 1:
                     color = (50, 50, 50)       # Wall
+                elif self.maze[y][x] == 4:
+                    color = (160, 60, 220)     # Portal
                 else:
                     color = (220, 220, 220)    # Path
 

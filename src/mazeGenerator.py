@@ -13,8 +13,7 @@ PORTAL = 4
 #Jack Larson 11/15/2026
 #Generates a maze using a random depth first search.
 #Sets the starting point as a random location and the end as the first dead end.
-#Tracks dead ends to some extent to allow for implementation of portals if so choosen.
-#(Currently portals have no effect and are not included in maze generation.)
+#Places a pair of portals on leftover dead ends when available.
 def generateMaze(rows, cols, seed):
     #default to waffle pattern
     maze = []
