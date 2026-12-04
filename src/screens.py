@@ -48,9 +48,23 @@ class GameSelectionScreen(Screen):
         self.minigameNames = list(game.session.minigame_classes.keys())
         # Create one button for each registered minigame
         self.buttons = {}
+
+        xcenter = 400
+        xsize = 190
+
+        ystart = 120
+        ysize = 35
+
+        ycount = 3
+
+        xcount = round(len(self.minigameNames) / ycount + 0.5)
+
+        xstride = xsize + 20
+        ystride = ysize + 15
+
         for i, name in enumerate(self.minigameNames):
-            self.buttons[name] = pygame.Rect(200+(i%2)*210, 120 + (i//2) * 50, 190, 35)
-        self.randomButton = pygame.Rect(300, 300, 200, 45)
+            self.buttons[name] = pygame.Rect(xcenter-xstride*xcount*0.5+(i%xcount)*xstride, ystart + (i//xcount) * ystride, xsize, ysize)
+        self.randomButton = pygame.Rect(280, 300, 240, 45)
 
     def handleEvent(self, event):
         if self.backPressed(event):
