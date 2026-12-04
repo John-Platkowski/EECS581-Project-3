@@ -49,7 +49,7 @@ class Session:
         self.players.append(player)
 
     # Start a new session
-    def start(self, sessionSize = 1):
+    def start(self, sessionSize = 6):
         self.sessionSize = sessionSize
         self.players = []
         self.roundNumber = 1
@@ -102,7 +102,7 @@ class Session:
         self.connection = None
         self.clearResults()
         self.lastResults = {}
-        self.rematch = set()
+        self.rematchReady = set()
 
     #Tyler 12/4/2026
     #This is used to find out if the player is the host
