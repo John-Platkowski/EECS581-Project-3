@@ -49,6 +49,7 @@ class Game:
             "host": HostScreen(self),
             "transition": TransitionScreen(self),
             "join": JoinScreen(self),
+            "gameover": GameOverScreen(self),
         }
         self.current = self.screens["menu"]
         self.running = True
@@ -63,8 +64,14 @@ class Game:
         transition.on_enter(game_name, round_number, next_screen)
         self.switchScreen("transition")
 
+    #Displays the end of game screen
+    def showGameOver(self):
+        self.reset()
+        self.switchScreen("gameover")
+
     #this starts a game
     def startGame(self, gameMode, sessionSize=6):
+        self.reset()
         self.session.setGameMode(gameMode)
         self.session.start(sessionSize)
         if self.session.isSingle():
@@ -74,6 +81,52 @@ class Game:
             #Open a server and wait for the other player before continuing
             self.session.host()
             self.switchScreen("host")
+
+    #Reset game states
+    def reset(self):
+        self.roundFinished = False
+        self.roundDelay = 0
+        self.nextMinigame = None
+        self.nextSeed = None
+
+    #Switch screen back to menu
+    def goMenu(self):
+        if self.session.connection and self.session.connection.connected:
+            self.session.send({"type": "leave"})
+        self.session.disconnect()
+        self.reset()
+        self.screens["join"].reset()
+        self.switchScreen("menu")
+
+    #Called on when oppenent disconnects from session
+    def opponentLeft(self):
+        self.session.disconnect()
+        self.reset()
+        self.switchScreen("gameover")
+
+    #Ask other player for a rematch
+    def requestRematch(self):
+        if self.session.isSingle():
+            self.startGame(self.session.gameMode, self.session.sessionSize)
+            return
+
+        id = self.session.getPlayerID()
+        self.session.rematchReady.add(id)
+        self.session.send({"type": "rematch", "player": id})
+        self.checkRematch()
+
+    #Check if we are doing a rematch
+    def checkRematch(self):
+        if not self.session.isHost:
+            return
+        if len(self.session.rematchReady) < 2:
+            return
+
+        self.session.start()
+        self.reset()
+        self.startHostMinigame()
+
+
 
     #Trey Timko - 11/6/2026 & Joshua - 11/19/2026
     #function that takes the selected minigame and starts it
@@ -136,6 +189,10 @@ class Game:
             self.nextMinigame = None
             self.nextSeed = None
 
+            if name == "gameover":
+                self.showGameOver()
+                return
+
             self.startMinigame(name, seed)
             self.roundFinished = False
 
@@ -152,7 +209,7 @@ class Game:
             self.roundFinished = True
 
             if not self.session.nextRound():
-                self.switchScreen("menu")
+                self.scheduleNextMinigame("gameover")
                 return
 
             self.scheduleNextMinigame()
@@ -170,7 +227,7 @@ class Game:
         if not self.session.processResults(results[0], results[1]):
             self.session.clearResults()
             self.session.send({"type": "game_over"})
-            self.switchScreen("menu")
+            self.scheduleNextMinigame("gameover")
             return
 
         self.session.clearResults()
@@ -206,6 +263,9 @@ class Game:
                         self.session.roundNumber = message["round"]
 
                         if message["round"] == 1:
+                            self.session.start()
+                            self.session.roundNumber = 1
+                            self.reset()
                             self.startMinigame(message["name"], message["seed"])
                         else:
                             self.scheduleNextMinigame(message["name"], message["seed"])
@@ -216,9 +276,23 @@ class Game:
                     elif message["type"] == "set_lives":
                         self.session.setLives(message["player"], message["value"])
 
+                    elif message["type"] == "game_over":
+                        self.scheduleNextMinigame("gameover")
+
+                    elif message["type"] == "rematch":
+                        self.session.rematchReady.add(message.get("player", 1))
+                        self.checkRematch()
+
+                    elif message["type"] == "leave":
+                        self.opponentLeft()
+                        break
+
                     else:
                         self.current.handleNetMessage(message)
 
+                connection = self.session.connection
+                if connection and not connection.connected and connection.messageQueue.empty():
+                    self.opponentLeft()
             # Update the current screen
             self.current.update(dt)
 

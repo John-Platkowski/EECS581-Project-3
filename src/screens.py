@@ -18,7 +18,16 @@ class Screen:
         self.wait_duration = 2300
         self.exit_duration = 500
     
+        self.backButton = pygame.Rect(10, 10, 90, 35)
 
+    def drawBackButton(self, surface):
+        pygame.draw.rect(surface, (120, 50, 50), self.backButton, border_radius=6)
+        font = pygame.font.Font(None, 30)
+        text = font.render("Back", True, (255, 255, 255))
+        surface.blit(text, text.get_rect(center=self.backButton.center))
+    def backPressed(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            return self.backButton.collidepoint(event.pos)
     #These methods should be overridden in the child class
     def handleEvent(self, event): 
         pass
@@ -47,6 +56,9 @@ class GameSelectionScreen(Screen):
         self.randomButton = pygame.Rect(300, 300, 200, 45)
 
     def handleEvent(self, event):
+        if self.backPressed(event):
+            self.game.goMenu()
+            return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for name, button in self.buttons.items():
                 if button.collidepoint(event.pos):
@@ -80,6 +92,7 @@ class GameSelectionScreen(Screen):
             randomText,
             randomText.get_rect(center=self.randomButton.center)
         )
+        self.drawBackButton(surface)
 
 
 
@@ -370,6 +383,12 @@ class HostScreen(Screen):
         self.font = pygame.font.Font(None, 48)
         self.sID = getIP()
 
+    #Tyler - 12/4/2026
+    #Handle back button input
+    def handleEvent(self, event):
+        if self.backPressed(event):
+            self.game.goMenu()
+
     def update(self, dt):
         if self.game.session.server.accept():
             self.game.session.connection = self.game.session.server.connection
@@ -386,6 +405,7 @@ class HostScreen(Screen):
         #show the id text
         idText = self.font.render("Session ID: " + self.sID, True, (255, 255, 255))
         surface.blit(idText, idText.get_rect(center=(400, 260)))
+        self.drawBackButton(surface)
 
 #Trey - 11/13/2026
 #Screen to handle joining an online session
@@ -398,6 +418,8 @@ class JoinScreen(Screen):
         self.waiting = False
 
     def handleEvent(self, event):
+        if self.backPressed(event):
+            self.game.goMenu()
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_BACKSPACE:
                 self.sessionID = self.sessionID[:-1]
@@ -416,6 +438,12 @@ class JoinScreen(Screen):
             elif event.unicode in "0123456789.":
                 self.sessionID += event.unicode
                 self.error= ""
+    #Tyler - 12/4/2026
+    #Clear states
+    def reset(self):
+        self.sessionID = ""
+        self.error = ""
+        self.waiting = False
 
     def draw(self, surface):
         surface.fill((30, 30, 50))
@@ -427,6 +455,7 @@ class JoinScreen(Screen):
                 (255, 255, 255)
             )
             surface.blit(text, text.get_rect(center=(400, 200)))
+            self.drawBackButton(surface)
             return
 
         prompt = self.font.render("Enter session ID:", True, (255, 255, 255))
@@ -438,6 +467,7 @@ class JoinScreen(Screen):
         if self.error != "":
             errorText = self.font.render(self.error, True, (255, 80, 80))
             surface.blit(errorText, errorText.get_rect(center=(400, 280)))
+        self.drawBackButton(surface)
 
 #Lena Palmieri - 11/5/2026
 #Displays the minigame name and round number when transitioning between screens
@@ -537,3 +567,67 @@ class TransitionScreen(Screen):
 
         surface.fill((0, 0, 0))
         surface.blit(scaled_surface, (x, y))
+
+#Tyler - 12/4/2026
+#This screen displays the winner of the overall game
+class GameOverScreen(Screen):
+    def __init__(self, game):
+        super().__init__(game)
+        self.titleFont = pygame.font.Font(None, 64)
+        self.textFont = pygame.font.Font(None, 36)
+        self.buttonFont = pygame.font.Font(None, 40)
+
+        self.rematchButton = pygame.Rect(130, 280, 250, 60)
+        self.menuButton = pygame.Rect(420, 280, 250, 60)
+
+    #Check if the other play has left the session
+    def opponentDisconnected(self):
+        session = self.game.session 
+        return not session.isSingle() and session.connection is None
+
+    #Check if the other player has responded to the rematch 
+    def waiting(self):
+        session = self.game.session
+        return session.getPlayerID() in session.rematchReady
+    
+    def handleEvent(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.game.goMenu()
+            return
+
+        if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
+            return
+
+        if self.menuButton.collidepoint(event.pos):
+            self.game.goMenu()
+
+        elif self.rematchButton.collidepoint(event.pos):
+            if not self.opponentDisconnected() and not self.waiting():
+                self.game.requestRematch()
+
+    def draw(self, surface):
+        surface.fill((30, 30, 50))
+
+        title = self.titleFont.render("Game Over", True, (255, 255, 255))
+        surface.blit(title, title.get_rect(center=(400, 90)))
+
+        if self.opponentDisconnected():
+            status = "Other player left the game"
+        elif self.waiting():
+            status = "Waiting"
+        else:
+            status = ""
+
+        if status:
+            text = self.textFont.render(status, True, (255, 220, 0))
+            surface.blit(text, text.get_rect(center=(400, 190)))
+
+        color = (80, 80, 80) if status else (50, 150, 100)
+        pygame.draw.rect(surface, color, self.rematchButton)
+        pygame.draw.rect(surface, (50, 100, 200), self.menuButton)
+
+        rematchText = self.buttonFont.render("Play Again", True, (255, 255, 255))
+        menuText = self.buttonFont.render("Main Menu", True, (255, 255, 255))
+        surface.blit(rematchText, rematchText.get_rect(center=self.rematchButton.center))
+        surface.blit(menuText, menuText.get_rect(center=self.menuButton.center))
+        

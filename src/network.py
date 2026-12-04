@@ -16,6 +16,7 @@ class Server:
         self.connection = None
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.socket.bind(("", PORT))
         self.socket.listen(1)
         self.socket.setblocking(False)
@@ -29,6 +30,16 @@ class Server:
             except BlockingIOError:
                 return False
         return True
+    #Tyler - 12/4/2026
+    #Close connection
+    def close(self):
+        if self.connection:
+            self.connection.close()
+            self.connection = None
+        try:
+            self.socket.close()
+        except OSError:
+            return False
 
 #Trey - 11/13/2026
 #class representing a client
@@ -83,6 +94,15 @@ class Connection:
             self.sock.sendall((json.dumps(message) + "\n").encode())
         except OSError:
             self.connected = False
+    #Tyler - 12/4/2026
+    #Close socket
+    def close(self):
+        self.connected = False
+        try:
+            self.sock.shutdown(socket.SHUT_RDWR)
+            self.sock.close()
+        except OSError:
+            return False
     #Background thread to receive messages from the other client
     def listen(self):
         try:

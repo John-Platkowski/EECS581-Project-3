@@ -24,7 +24,7 @@ NUMBER_COLORS = {1: (40, 90, 220),
 
 class Minesweeper(Minigame):
     title = "Minesweeper"
-    instructions = "Left click to reveal cell, right click to flag.\nClick a cell to start."
+    instructions = "Left click to reveal cell, right click to flag."
 
     def __init__(self, game, difficulty, seed):
         super().__init__(game, difficulty, seed)
@@ -33,7 +33,7 @@ class Minesweeper(Minigame):
         self.mineCount = min(15 + 2 * (self.difficulty-1), 30)
         self.board = None
         if not self.game.session.isSingle():
-            self.instructions = "Left click to reveal cell, right click to flag.\nStarting cell is predetermined."
+            self.instructions = "Left click to reveal cell, right click to flag."
             rng = random.Random(seed)
             #Use the seed to calculate a random starting location that is the same for both players
             startX, startY = rng.randrange(10), rng.randrange(10)

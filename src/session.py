@@ -27,6 +27,7 @@ class Session:
         self.pendingResults = {}
         self.lastResults = {}
         self.isHost = False
+        self.rematchReady = set()
 
 
         # Trey - 11/6/2026
@@ -48,12 +49,15 @@ class Session:
         self.players.append(player)
 
     # Start a new session
-    def start(self, sessionSize = 6):
+    def start(self, sessionSize = 1):
         self.sessionSize = sessionSize
         self.players = []
         self.roundNumber = 1
         self.minigames = []
         self.clearResults()
+        self.lastResults = {}
+        self.rematchReady = set()
+        self.difficulty = 1
 
         player1 = Player("Player 1", 0, 3)
         self.addPlayer(player1)
@@ -87,6 +91,24 @@ class Session:
     def host(self):
         self.server = Server()
 
+    #Tyler - 12/4/2026
+    #Closes socket and resets states 
+    def disconnect(self):
+        if self.server:
+            self.server.close()
+        elif self.connection:
+            self.connection.close()
+        self.server = ""
+        self.connection = None
+        self.clearResults()
+        self.lastResults = {}
+        self.rematch = set()
+
+    #Tyler 12/4/2026
+    #This is used to find out if the player is the host
+    def getPlayerID(self):
+        return 0 if self.isHost or self.single else 1
+    
     #Tyler Oswald - 11/13/2026
     #Sends a message to other player session
     def send(self, message):
