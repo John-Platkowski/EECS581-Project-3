@@ -17,6 +17,7 @@ class Simon(Minigame):
         self.timer = 0.6
         self.pressTimer = 0
         self.curColor = None
+        self.font = pygame.font.Font(None, 40)
         self.buttons = {
             "red":    pygame.Rect(250, 80, 140, 120),
             "green":  pygame.Rect(410, 80, 140, 120),
@@ -100,4 +101,14 @@ class Simon(Minigame):
                 drawColor = self.dim[name]
             pygame.draw.rect(surface, drawColor, rect)
 
+        if self.state == "showing":
+            status = "Watch closely..."
+        elif self.state == "input":
+            status = f"Your turn! {self.position}/{len(self.sequence)}"
+        elif self.result.completed:
+            status = "Correct!"
+        else:
+            status = "Wrong!"
+        text = self.font.render(status, True, (255, 255, 255))
+        surface.blit(text, text.get_rect(center=(400, 365)))
         self.gameInfo.draw(surface, self.game.session)
