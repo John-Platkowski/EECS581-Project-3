@@ -1,3 +1,5 @@
+#Nickan Safi 12/4/2026
+#Tested the existing tie outcome and found that it works
 #John Platkowski - November 8, 2026
 #Implements Rock Paper Scissors and a precedent for loading assets
 import os
@@ -78,6 +80,8 @@ class RPS(Minigame):
         self.outcome = rpsOutcome(self.choice, self.opponentChoice)
         #Normalize results
         self.result.score = 1 if self.outcome == 1 else 0
+        #Nickan Safi 12/4/2026
+        #Tested existing tie feature
         #Jack Larson 12/4/2026
         #fix ties randomly picking a winner based on time
         if self.outcome == 0:
