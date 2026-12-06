@@ -1,7 +1,70 @@
-#Nickan Safi 12/4/2026
-#Tested the existing tie outcome and found that it works
-#John Platkowski - November 8, 2026
-#Implements Rock Paper Scissors and a precedent for loading assets
+# ============================================================
+# Program: Rock Paper Scissors Minigame
+# Description:
+#   Implements the Rock Paper Scissors minigame. The player
+#   clicks rock, paper, or scissors to make their pick. In
+#   singleplayer, the opponent's choice is picked randomly
+#   from the seed; in multiplayer, players send their choices
+#   to each other. Once both choices are known, the outcome
+#   is shown and the result is recorded, with ties marked so
+#   that neither player loses a life. Also sets the precedent
+#   for loading image assets from the assets folder.
+#
+# Programmer: John Platkowski
+# Date Created: 11/8/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/8/2026  - Created the Rock Paper Scissors minigame and
+#                loading of image assets.
+#   11/13/2026 - Added multiplayer support by sending each
+#                player's choice to the other player.
+#   11/19/2026 - Used the shared finish method and added the
+#                game info bar.
+#   12/4/2026  - Fixed scoring and marked ties so they are not
+#                decided by time.
+#
+# Preconditions:
+#   - A valid game instance, difficulty value, and random seed
+#     must be provided during initialization.
+#   - Pygame must be initialized before the minigame runs.
+#   - The normal and highlighted rock, paper, and scissors
+#     images must be in the assets folder.
+#   - Multiplayer sessions must have an established network
+#     connection to exchange choices.
+#
+# Postconditions:
+#   - The player's choice is locked in after their first pick.
+#   - The outcome is determined once both choices are known.
+#   - The score is 1 for a win and 0 otherwise, and ties are
+#     marked as tied.
+#   - The minigame is finished and both choices and the
+#     outcome are displayed.
+#
+# Errors:
+#   - Missing image files raise an error when the minigame is
+#     created.
+#   - If the opponent's choice never arrives, the minigame
+#     stays on the waiting screen.
+#   - Network communication failures may prevent choices from
+#     being exchanged.
+#
+# Major Blocks:
+#   - Outcome Calculation: Compares two choices and returns a
+#     win, loss, or tie.
+#   - Asset Loading: Loads sprites from the assets folder and
+#     scales them up.
+#   - Initialization: Loads the images and creates the choice
+#     buttons.
+#   - Event Handling: Detects which choice the player clicks.
+#   - Choice Management: Locks in the player's choice and gets
+#     the opponent's choice from the seed or the network.
+#   - Win Determination: Determines the outcome, records the
+#     result, and finishes the minigame.
+#   - Rendering: Draws the choices, highlights, both picks,
+#     and the outcome.
+# ============================================================
+
 import os
 import random
 import pygame

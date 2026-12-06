@@ -1,8 +1,60 @@
-import random
+# ============================================================
+# Program: Maze Generator
+# Description:
+#   Generates the mazes used by the Maze minigame. Starting
+#   from a grid of walls, a randomized depth first search
+#   carves out paths from a random starting tile. A random
+#   dead end is chosen as the destination, and when at least
+#   two other dead ends remain, a pair of portals is placed
+#   on them. The maze is generated from the given seed so
+#   both players receive the same maze.
+#
+# Programmers: Joshua Lin, Jack Larson
+# Date Created: 11/12/2026
+# Last Revised: 11/24/2026
+#
+# Revisions:
+#   11/12/2026 - Created a sample maze layout for the Maze
+#                minigame.
+#   11/20/2026 - Replaced the sample layout with a randomized
+#                depth first search maze generator.
+#   11/24/2026 - Supported mazes of any odd size, chose a
+#                random dead end as the destination, and added
+#                portal placement.
+#
+# Preconditions:
+#   - Rows and columns must be odd and at least 3 so walls
+#     surround every path tile.
+#   - A seed must be provided to generate the same maze for
+#     both players.
+#
+# Postconditions:
+#   - Returns a grid of the requested size in which every
+#     path tile can be reached from the start.
+#   - The grid contains one start tile, one destination tile,
+#     and two portal tiles when enough dead ends exist.
+#   - The same seed and size always produce the same maze.
+#
+# Errors:
+#   - Even or too small dimensions may produce invalid mazes
+#     or index errors.
+#   - Small mazes may not have enough dead ends for portals,
+#     in which case no portals are placed.
+#
+# Major Blocks:
+#   - Tile Constants: Values for path, wall, start,
+#     destination, and portal tiles.
+#   - Grid Setup: Fills the maze with walls around each
+#     possible path tile.
+#   - Depth First Search: Carves paths from a random start and
+#     records dead ends.
+#   - Destination Placement: Marks a random dead end as the
+#     destination.
+#   - Portal Placement: Places two portals on remaining dead
+#     ends when available.
+# ============================================================
 
-# Joshua Lin - November 12, 2026
-# Provides a sample maze layout for the Maze minigame.
-# Will be replaced with the randomized maze generator.
+import random
 
 PATH = 0
 WALL = 1

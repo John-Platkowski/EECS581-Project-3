@@ -1,6 +1,68 @@
-#John Platkowski - November 8, 2026
-#Handles the connection between the two players of an online session
-#Nickan Safi 11/13/26
+# ============================================================
+# Program: Network Connection Manager
+# Description:
+#   Handles the network connection between the two players of
+#   an online session. The host creates a Server that listens
+#   for the other player, and the joining player creates a
+#   Client that connects to the host. Each Connection sends
+#   messages as JSON and receives them on a background thread,
+#   storing them in a queue until the game reads them. Also
+#   finds the host's local IP address and converts between IP
+#   addresses and shorter session codes.
+#
+# Programmer: John Platkowski
+# Date Created: 11/8/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/8/2026  - Created the Server class to host online
+#                sessions.
+#   11/13/2026 - Added the Client and Connection classes for
+#                sending and receiving messages, session IP
+#                lookup, and handling of disconnects and
+#                invalid messages.
+#   11/19/2026 - Fixed connection setup and message validation.
+#   12/4/2026  - Added closing of connections and session codes
+#                that encode the host's IP address.
+#
+# Preconditions:
+#   - The host must be reachable by the other player on port
+#     5555.
+#   - The host must create the Server before the other player
+#     tries to connect.
+#   - Messages must be dictionaries that can be converted to
+#     JSON and include a "type" key.
+#   - Session codes must be created from an IPv4 address.
+#
+# Postconditions:
+#   - The host accepts one player and creates a Connection.
+#   - Messages sent by one player are queued for the other
+#     player.
+#   - Invalid messages are discarded when messages are read.
+#   - Connections and sockets are closed when a session ends.
+#
+# Errors:
+#   - If port 5555 is unavailable, creating the Server raises
+#     an OSError.
+#   - Failed or timed out connection attempts return False
+#     instead of raising an error.
+#   - Lost connections mark the Connection as disconnected
+#     rather than crashing the game.
+#   - Session codes that are not 8 valid hexadecimal
+#     characters raise a ValueError when decoded.
+#   - If no network is available, the local IP address falls
+#     back to 127.0.0.1.
+#
+# Major Blocks:
+#   - Server: Listens for and accepts the other player, and
+#     closes the host socket.
+#   - Client: Connects to the host using the session IP.
+#   - Session ID Helpers: Finds the local IP address and
+#     converts between IP addresses and session codes.
+#   - Connection: Sends messages, receives them on a background
+#     thread, validates them, and closes the socket.
+# ============================================================
+
 import socket
 import queue
 import threading

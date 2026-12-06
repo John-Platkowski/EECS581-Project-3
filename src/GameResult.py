@@ -1,3 +1,61 @@
+# ============================================================
+# Program: Game Result
+# Description:
+#   Implements the GameResult class, which stores the outcome
+#   of a minigame for one player: whether it was completed,
+#   the progress made, the score, the time taken, and whether
+#   the round was tied. A result is returned by a minigame
+#   upon completion, and results are compared to determine
+#   which player won the round.
+#
+# Programmer: Jack Larson
+# Date Created: 11/5/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/5/2026  - Created the GameResult class with completion,
+#                progress, score, and time values.
+#   11/6/2026  - Added comparison operators between results.
+#   11/8/2026  - Fixed a syntax error in the result comparison.
+#   11/19/2026 - Reworked comparisons to rank results by
+#                completion, score, progress, and time, and
+#                added type checking.
+#   12/4/2026  - Added tied results so ties are no longer
+#                decided by time.
+#
+# Preconditions:
+#   - Completed and tied must be boolean values.
+#   - Progress, score, and time must be numeric values.
+#   - Results must only be compared with other GameResult
+#     objects.
+#
+# Postconditions:
+#   - The result stores the outcome of a minigame.
+#   - Results are ranked by completion first, then higher
+#     score, then more progress, then less time.
+#   - Tied results compare as equal so neither player wins
+#     the round.
+#
+# Errors:
+#   - Ordering comparisons with objects that are not
+#     GameResults raise a TypeError, and equality checks with
+#     them return False.
+#   - Ties are only checked on the left-hand result, so both
+#     results must be marked as tied for comparisons to agree.
+#   - The <= operator prints a warning because it is not a
+#     reliable comparison.
+#
+# Major Blocks:
+#   - Initialization: Stores completion, progress, score, time,
+#     and tie values.
+#   - Less Than Comparison: Ranks two results by completion,
+#     score, progress, and time.
+#   - Less Than or Equal Comparison: Combines the less than
+#     and equality comparisons.
+#   - Equality Comparison: Checks whether two results are tied
+#     or identical.
+# ============================================================
+
 #Nickan Safi 11/6/2026
 #Added comparison operators between results
 

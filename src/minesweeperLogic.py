@@ -1,19 +1,79 @@
-#Prologue Comment
-#Module: Minesweeper.py
-#Description: Updated version of minesweeper code from project 1.Contains Minesweeper class which is responsible for all the logic in Minesweeper project. It tracks authoritative board states and provides calculations/storage for other relavant information.
-#Input: Initalization requires n: requested mine count, x: inital x coordinate of click, y: inital y coordinate of click.
-#Output:    visited stores the visible 10x10 version of the matrix
-#           matrix stores the authoritative location of the bombs in the 10x10 matrix
-#           Allows call to request remaining mine/flag calculation
-#Authors:
-#   Joshua Lin
-#   Tyler Oswald
-#   Lena Palmieri
-#   Nickan Safi
-#   John Platkowski
-#Creation Date:
-#   September 16, 2026
-#   Updated for project 3: 11/15/2026
+# ============================================================
+# Program: Minesweeper Board Logic
+# Description:
+#   Updated version of the Minesweeper code from Project 1.
+#   Contains the Minesweeper class, which is responsible for
+#   all of the board logic in the Minesweeper minigame. It
+#   tracks the authoritative board state on a 10x10 board and
+#   provides calculations and storage for other relevant
+#   information. Places mines so the first click is safe,
+#   reveals cells recursively, places and removes flags, and
+#   determines whether the game has been won or lost. Also
+#   calculates the remaining mine count and the player's
+#   progress.
+#
+# Programmers: Joshua Lin, Tyler Oswald, Lena Palmieri,
+#              Nickan Safi, John Platkowski
+# Date Created: 9/16/2026
+# Last Revised: 11/15/2026
+#
+# Revisions:
+#   9/16/2026  - Created the Minesweeper class for Project 1
+#                with board setup and recursive cell opening.
+#   9/17/2026  - Added mine placement, adjacent mine counts,
+#                game outcome checks, and flags.
+#   9/19/2026  - Added the end of game mine display and the
+#                remaining mine count.
+#   11/15/2026 - Updated for Project 3 to provide the board
+#                logic for the Minesweeper minigame, including
+#                progress tracking.
+#
+# Preconditions:
+#   - Initialization requires x and y, the coordinates of the
+#     first click, and n, the requested mine count.
+#   - x and y must be within the 10x10 board.
+#   - n must be less than the number of cells on the board.
+#   - A seed may be provided to generate the same mine layout
+#     for both players.
+#
+# Postconditions:
+#   - matrix stores the authoritative location of the mines
+#     on the 10x10 board.
+#   - visited stores the visible version of the board.
+#   - The first click never reveals a mine, and placement is
+#     retried to avoid an instant win.
+#   - Each click returns whether the game is won, lost, or
+#     still running.
+#   - The remaining mine count and progress can be requested
+#     at any time.
+#
+# Errors:
+#   - Requesting more mines than the board can hold raises a
+#     ValueError.
+#   - Coordinates outside the board may raise an IndexError
+#     or affect the wrong cell.
+#   - If an instant win cannot be avoided within 100
+#     attempts, the last mine placement is used.
+#
+# Major Blocks:
+#   - Board Constants: Values for cell states and game
+#     outcomes.
+#   - Initialization: Creates the mine and visible boards and
+#     places the mines.
+#   - Recursive Opening: Reveals a cell and opens neighboring
+#     cells that have no adjacent mines.
+#   - Mine Placement: Places mines away from the first click
+#     and avoids instant wins.
+#   - Neighbor Checks: Finds neighboring cells and counts
+#     adjacent mines.
+#   - Outcome: Processes a click and returns a win, loss, or
+#     running state.
+#   - Flagging: Places and removes flags.
+#   - End of Game: Reveals all mine locations when the game
+#     ends.
+#   - Counts: Calculates the remaining mines and progress.
+# ============================================================
+
 import random
 from collections import deque
 

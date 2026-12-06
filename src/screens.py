@@ -1,3 +1,94 @@
+# ============================================================
+# Program: Game Screens
+# Description:
+#   Implements the screens shown throughout the game. Contains
+#   the Screen base class that every screen and minigame
+#   inherits from, along with the main menu, minigame
+#   selection, host, join, instruction, results, transition,
+#   and game over screens. Handles menu navigation, hosting
+#   and joining online sessions by session IP or code,
+#   countdowns and zoom animations before each minigame,
+#   round result displays, and rematch options at the end of
+#   a game.
+#
+# Programmer: Tyler Oswald
+# Date Created: 11/5/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/5/2026  - Created the Screen base class and test screens
+#                for screen switching.
+#   11/6/2026  - Added the main menu and displayed session info
+#                on the test screen.
+#   11/8/2026  - Added the instruction screen with a countdown
+#                and the host screen.
+#   11/12/2026 - Turned a test screen into a temporary minigame
+#                selector for testing.
+#   11/13/2026 - Added the join screen, session ID display,
+#                network message handling, zoom animations, and
+#                the transition screen.
+#   11/19/2026 - Removed a duplicate join screen and added the
+#                game info bar to the instruction screen.
+#   11/20/2026 - Added the round results screen and reworked the
+#                minigame selector to load every minigame from
+#                the session.
+#   12/3/2026  - Replaced the test screens with the minigame
+#                selection screen and added single game and
+#                session options to the main menu.
+#   12/4/2026  - Added the game over screen with rematch and
+#                main menu options, back buttons, and joining by
+#                session code.
+#
+# Preconditions:
+#   - Pygame and its font module must be initialized before
+#     screens are created.
+#   - A valid game instance with a session must be provided.
+#   - The network module must be available to host and join
+#     online sessions.
+#   - Instruction and results screens require a valid
+#     minigame instance.
+#
+# Postconditions:
+#   - The current screen handles input, updates, and draws
+#     itself each frame.
+#   - Screens switch to the next screen when the player makes
+#     a selection or a countdown ends.
+#   - The host and join screens set up the session connection
+#     once both players are connected.
+#   - The results and game over screens show each round's
+#     outcome and both players' remaining lives.
+#
+# Errors:
+#   - Session codes that are not 8 valid hexadecimal
+#     characters raise a ValueError when decoded.
+#   - Failed connection attempts show an error message and
+#     may freeze the join screen for up to 3 seconds.
+#   - Missing or incomplete result data may cause errors on
+#     the results and game over screens.
+#   - Most screens use fixed positions for an 800x400 window,
+#     so resizing the window may misplace some elements.
+#
+# Major Blocks:
+#   - Base Screen: Provides the back button and the methods
+#     each screen overrides.
+#   - Minigame Selection Screen: Creates a button for each
+#     minigame and a random minigame button.
+#   - Main Menu: Starts a single game or full session, hosts a
+#     game, or opens the join screen.
+#   - Instruction Screen: Shows the minigame title,
+#     instructions, and countdown with zoom animations.
+#   - Results Screen: Shows the previous round's outcome and
+#     lives before the instructions.
+#   - Host Screen: Waits for an opponent and shows the session
+#     IP and code.
+#   - Join Screen: Accepts a session IP or code and connects
+#     to the host.
+#   - Transition Screen: Shows the minigame name and round
+#     number with zoom animations.
+#   - Game Over Screen: Shows the final results and offers a
+#     rematch or a return to the main menu.
+# ============================================================
+
 import pygame
 import math
 from gameinfo import GameInfo

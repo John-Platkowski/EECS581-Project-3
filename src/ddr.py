@@ -1,3 +1,57 @@
+# ============================================================
+# Program: Arrow Defense Minigame
+# Description:
+#   Implements the Arrow Defense minigame, a DDR style game.
+#   Arrows travel toward the player from four directions, and
+#   the player uses the arrow keys to turn a shield and block
+#   them. The arrows are generated from the seed so both
+#   players receive the same ones, and difficulty increases
+#   the number of arrows, their speed, and how close together
+#   they arrive. The game ends when every arrow is blocked or
+#   an arrow gets past the shield.
+#
+# Programmer: John Platkowski
+# Date Created: 12/4/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   12/4/2026  - Created the Arrow Defense minigame with arrow
+#                count, speed, and spacing based on difficulty.
+#
+# Preconditions:
+#   - A valid game instance, difficulty value, and random seed
+#     must be provided during initialization.
+#   - Pygame must be initialized before the minigame runs.
+#   - Difficulty must be a non-negative integer.
+#
+# Postconditions:
+#   - 8 + 4 * difficulty arrows are sent toward the player.
+#   - The score is the number of arrows blocked, and progress
+#     is the fraction of arrows blocked.
+#   - The minigame finishes as completed once every arrow is
+#     blocked, or as not completed when an arrow is missed.
+#
+# Errors:
+#   - Invalid difficulty values may produce too few arrows or
+#     invalid arrow speeds.
+#   - Arrows spawn 300 pixels from the center, so arrows from
+#     above and below start off screen in the default window.
+#   - Missing or invalid game result objects may prevent
+#     scores from being properly recorded.
+#
+# Major Blocks:
+#   - Direction Mapping: Links each direction to a movement
+#     vector and an arrow key.
+#   - Initialization: Sets the arrow speed, shield size, and
+#     arrow schedule based on difficulty.
+#   - Event Handling: Turns the shield toward the pressed
+#     arrow key.
+#   - Update: Spawns scheduled arrows, moves them, and checks
+#     for blocked and missed arrows.
+#   - Rendering: Draws the player, shield, arrows, and blocked
+#     arrow count.
+# ============================================================
+
 import pygame
 import random
 from minigame import Minigame

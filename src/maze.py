@@ -1,7 +1,71 @@
-
-# Joshua Lin - November 12, 2026
-# Implements the Maze minigame, including maze display and player navigation.
-# Handles directional movement, collision detection, and destination completion.
+# ============================================================
+# Program: Maze Minigame
+# Description:
+#   Implements the Maze minigame, including maze display and
+#   player navigation. A maze is generated from the seed so
+#   both players receive the same one, and its size increases
+#   with difficulty. The player uses the arrow keys to move
+#   through the maze, cannot move through walls, and can step
+#   on a portal to jump to its linked portal. The game ends
+#   when the player reaches the destination. In multiplayer,
+#   players send their positions to each other so each can
+#   see where the other player is.
+#
+# Programmer: Joshua Lin
+# Date Created: 11/12/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/12/2026 - Created the Maze minigame with player movement,
+#                wall collision detection, destination
+#                completion, and elapsed time tracking.
+#   11/19/2026 - Added the game info bar.
+#   11/24/2026 - Added the other player's position in
+#                multiplayer, a timer that freezes and flashes
+#                after completion, and support for different
+#                maze sizes.
+#   12/4/2026  - Scaled the maze size with difficulty, added
+#                portals, and resized cells to fit the window.
+#
+# Preconditions:
+#   - A valid game instance, difficulty value, and random seed
+#     must be provided during initialization.
+#   - Pygame must be initialized before the minigame runs.
+#   - Difficulty must be a positive integer so the maze has
+#     valid odd dimensions.
+#   - Multiplayer sessions must have an established network
+#     connection to exchange player positions.
+#
+# Postconditions:
+#   - A maze from 11 x 11 up to 21 x 41 tiles is generated.
+#   - The player's position is updated after each valid move.
+#   - In multiplayer, the player's position is sent to the
+#     other player after each move.
+#   - The completion time is recorded and the minigame is
+#     finished when the player reaches the destination.
+#
+# Errors:
+#   - A generated maze without a start or destination causes
+#     errors during setup or rendering.
+#   - Small game surfaces shrink the tiles down to 4 pixels,
+#     which may make the maze hard to see.
+#   - Network communication failures may prevent the other
+#     player's position from updating.
+#
+# Major Blocks:
+#   - Initialization: Sets the maze size from difficulty,
+#     generates the maze, and finds the start, destination,
+#     and portals.
+#   - Maze Search: Finds the start and destination tiles.
+#   - Event Handling: Processes arrow key presses.
+#   - Movement: Moves the player, blocks walls and edges,
+#     moves the player through portals, and checks for the
+#     destination.
+#   - Multiplayer Management: Sends and receives player
+#     positions.
+#   - Rendering: Draws the maze, destination, both players,
+#     timer, and info bar.
+# ============================================================
 
 import pygame
 from minigame import Minigame

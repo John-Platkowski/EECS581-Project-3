@@ -1,5 +1,64 @@
-#Tyler Oswald 11/15/2026
-#UI and input handling for minesweeper game
+# ============================================================
+# Program: Minesweeper Minigame
+# Description:
+#   Implements the user interface and input handling for the
+#   Minesweeper minigame. The player left clicks to reveal
+#   cells and right clicks to place or remove flags on a
+#   10x10 board, trying to reveal every safe cell before the
+#   timer runs out. In singleplayer, the board is created on
+#   the first click so the first reveal is safe; in
+#   multiplayer, both players receive the same board with the
+#   same starting area revealed, generated from the seed. The
+#   number of mines and the time limit scale with difficulty.
+#
+# Programmer: Tyler Oswald
+# Date Created: 11/15/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/15/2026 - Created the Minesweeper minigame with board
+#                drawing, mouse input, a countdown timer, and
+#                progress tracking.
+#   11/19/2026 - Added the game info bar.
+#   12/4/2026  - Updated the minigame instructions.
+#
+# Preconditions:
+#   - A valid game instance, difficulty value, and random seed
+#     must be provided during initialization.
+#   - Pygame must be initialized before the minigame runs.
+#   - The minesweeperLogic module must provide the board logic
+#     and cell constants.
+#   - Difficulty must be a valid integer value.
+#
+# Postconditions:
+#   - The board shows revealed cells, flags, and mines as the
+#     player plays.
+#   - The minigame finishes as completed when every safe cell
+#     is revealed.
+#   - The minigame finishes as not completed when a mine is
+#     revealed or time runs out, and the fraction of safe
+#     cells revealed is stored as progress.
+#
+# Errors:
+#   - Clicks outside the board are ignored.
+#   - The board is drawn at a fixed position, so a smaller
+#     game surface may cut it off.
+#   - Missing or invalid game result objects may prevent
+#     progress from being properly recorded.
+#
+# Major Blocks:
+#   - Display Constants: Sets the cell size, board position,
+#     and number colors.
+#   - Initialization: Sets the mine count and time limit from
+#     difficulty and creates the shared board in multiplayer.
+#   - Update: Counts down the timer and ends the game when
+#     time runs out.
+#   - Event Handling: Reveals cells on left click and places
+#     or removes flags on right click.
+#   - Rendering: Draws the status text, cells, flags, mines,
+#     and numbers.
+# ============================================================
+
 import pygame
 from minigame import Minigame
 from minesweeperLogic import Minesweeper as Board

@@ -1,3 +1,61 @@
+# ============================================================
+# Program: Simon Says Minigame
+# Description:
+#   Implements the Simon Says minigame. A sequence of colors
+#   is shown by lighting up four colored buttons one at a
+#   time, and the player must repeat the sequence by clicking
+#   the buttons in the same order. The sequence is generated
+#   from the seed so both players receive the same one, and
+#   its length increases with difficulty. The game ends when
+#   the player repeats the whole sequence or clicks a wrong
+#   color.
+#
+# Programmer: Trey Timko
+# Date Created: 11/20/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/20/2026 - Created the Simon Says minigame with random
+#                color sequences generated from the seed.
+#   12/4/2026  - Added feedback when buttons are clicked and
+#                showed the player's turn and progress through
+#                the sequence.
+#
+# Preconditions:
+#   - A valid game instance, difficulty value, and random seed
+#     must be provided during initialization.
+#   - Pygame must be initialized before the minigame runs.
+#   - Difficulty must be a non-negative integer.
+#
+# Postconditions:
+#   - A sequence of 3 + difficulty colors is shown to the
+#     player.
+#   - The score is the number of colors entered correctly.
+#   - The minigame finishes as completed when the whole
+#     sequence is repeated, or as not completed after a wrong
+#     click.
+#
+# Errors:
+#   - Invalid difficulty values may produce an empty or
+#     incorrect sequence.
+#   - The buttons are drawn at fixed positions, so a smaller
+#     game surface may cut them off.
+#   - Missing or invalid game result objects may prevent
+#     scores from being properly recorded.
+#
+# Major Blocks:
+#   - Initialization: Sets up the colors, buttons, timers, and
+#     game state.
+#   - Sequence Generation: Creates a random color sequence from
+#     the seed based on difficulty.
+#   - Event Handling: Checks each click against the next color
+#     in the sequence.
+#   - Update: Plays the sequence one color at a time and turns
+#     off the button highlight after a click.
+#   - Rendering: Draws the buttons, the lit color, and the
+#     current status.
+# ============================================================
+
 import pygame
 import random
 from minigame import Minigame

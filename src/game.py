@@ -1,3 +1,88 @@
+# ============================================================
+# Program: Main Game Controller
+# Description:
+#   Implements the Game class, which creates the game window
+#   and runs the main game loop. Manages switching between
+#   screens, starting singleplayer and multiplayer sessions,
+#   starting and scheduling minigames, and advancing rounds
+#   when a minigame finishes. Also processes incoming network
+#   messages, handles rematch requests, and moves players to
+#   the main menu or game over screen when a session ends or
+#   the opponent leaves.
+#
+# Programmer: Tyler Oswald
+# Date Created: 11/5/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/5/2026  - Created the Game class with the main game loop
+#                and screen switching.
+#   11/6/2026  - Added the main menu, minigame selection and
+#                start, and result handling.
+#   11/8/2026  - Added the minigame instruction screen and
+#                online session hosting.
+#   11/12/2026 - Allowed a specific minigame to be started from
+#                the minigame selection screen.
+#   11/13/2026 - Added processing of incoming network messages,
+#                the join screen, and screen transitions.
+#   11/19/2026 - Added round progression after a minigame
+#                finishes, seeded minigames, and host selection
+#                of the next minigame in multiplayer.
+#   11/20/2026 - Added the round results screen and networked
+#                life counts, and removed the duplicate minigame
+#                map.
+#   12/3/2026  - Added single game and full session options.
+#   12/4/2026  - Added the game over screen, rematch requests,
+#                returning to the main menu, and handling of the
+#                opponent leaving.
+#
+# Preconditions:
+#   - Pygame must be installed and able to open a window.
+#   - The Session, screen, and minigame modules must be
+#     available.
+#   - Minigame names chosen by the session must match the
+#     session's dictionary of minigame classes.
+#   - Multiplayer sessions must establish a valid connection
+#     before network messages are processed.
+#
+# Postconditions:
+#   - The game window is created and the main menu is shown.
+#   - Each frame, events and network messages are processed
+#     and the current screen is updated and drawn.
+#   - Finished minigames advance the session to the next round
+#     or to the game over screen.
+#   - In multiplayer, the host sends the next minigame and seed
+#     so both players play the same round.
+#   - Pygame is shut down when the window is closed.
+#
+# Errors:
+#   - Unknown screen or minigame names raise a KeyError when
+#     switching screens or starting a minigame.
+#   - Network messages missing expected keys may cause errors
+#     when they are processed.
+#   - Losing the connection or the opponent leaving ends the
+#     session and shows the game over screen.
+#   - Errors raised by a screen or minigame are not handled
+#     and stop the game loop.
+#
+# Major Blocks:
+#   - Initialization: Creates the window, clock, session, and
+#     dictionary of screens.
+#   - Screen Management: Switches screens, plays transitions,
+#     and shows the game over screen.
+#   - Session Management: Starts, resets, and leaves sessions,
+#     and handles the opponent leaving.
+#   - Rematch Management: Records rematch requests and restarts
+#     the session once both players are ready.
+#   - Minigame Management: Creates minigames from a seed and
+#     shows the results and instruction screens before them.
+#   - Round Management: Schedules the next minigame after a
+#     short delay and advances rounds when a minigame finishes.
+#   - Main Loop: Processes events and network messages, updates
+#     and draws the current screen, and checks for finished
+#     minigames.
+# ============================================================
+
 import pygame
 from screens import *
 from session import Session
