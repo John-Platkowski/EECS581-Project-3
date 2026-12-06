@@ -1,3 +1,71 @@
+# ============================================================
+# Program: Game Session Manager
+# Description:
+#   Implements the Session class, which manages the overall
+#   state and progression of a game session. Handles player
+#   initialization, game mode selection, minigame selection,
+#   round progression, difficulty scaling, and player lives.
+#   Also manages multiplayer communication, result tracking,
+#   player synchronization, and session connections.
+#
+# Programmer: Lena Palmieri
+# Date Created: 11/6/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/6/2026  - Created the Session class to manage players,
+#                minigames, and round progression.
+#   11/8/2026  - Added online session hosting functionality.
+#   11/19/2026 - Updated minigame selection to use a dictionary
+#                of minigame classes.
+#   11/20/2026 - Added multiplayer result processing and
+#                synchronized player lives.
+#   12/4/2026  - Added difficulty scaling, player identification,
+#                and session disconnection/reset functionality.
+#
+# Preconditions:
+#   - Required Player, Server, Minigame, and GameResult modules
+#     must be available.
+#   - A valid game mode must be selected before starting a session.
+#   - Multiplayer sessions must establish a valid connection
+#     before network communication occurs.
+#   - Minigame classes must follow the expected class interface.
+#
+# Postconditions:
+#   - Players are initialized according to the selected game mode.
+#   - A randomized sequence of minigames is available.
+#   - Round progression and difficulty are updated appropriately.
+#   - Player lives and game results are synchronized when applicable.
+#   - The session can determine whether the game has ended.
+#   - Connections and session state can be reset when disconnected.
+#
+# Errors:
+#   - Missing or invalid player, minigame, or result objects may
+#     cause session initialization or processing errors.
+#   - Network connection failures may prevent multiplayer
+#     communication or synchronization.
+#   - Invalid player indexes may cause errors when accessing
+#     player information.
+#   - Empty or invalid result data may prevent correct result
+#     processing.
+#
+# Major Blocks:
+#   - Initialization: Establishes session variables, player
+#     storage, minigame classes, and result tracking.
+#   - Difficulty Management: Calculates difficulty based on
+#     the current round number.
+#   - Player Management: Adds players and initializes player
+#     objects based on the selected game mode.
+#   - Round Management: Starts sessions, advances rounds,
+#     and checks whether the session has ended.
+#   - Minigame Management: Randomly selects minigames from
+#     the available minigame classes.
+#   - Network Management: Hosts, disconnects, and communicates
+#     with multiplayer sessions.
+#   - Result Management: Records results, compares players,
+#     updates lives, and determines whether the session continues.
+# ============================================================
+
 from player import Player
 from network import Server
 from rps import RPS

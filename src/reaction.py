@@ -1,7 +1,82 @@
-# Lena Palmieri - 11/13/2026
-# Implements the Reaction minigame for singleplayer
-# Spawns a square which the player must click in order for a reaction to be recorded
-# Records the player's best time 
+# ============================================================
+# Program: Reaction Minigame
+# Description:
+#   Implements the Reaction minigame for singleplayer and
+#   multiplayer sessions. Players must wait for a green square
+#   to appear and click it as quickly as possible. The game
+#   consists of 10 rounds and tracks the player's current and
+#   best reaction times. It also accounts for premature clicks,
+#   missed clicks, and failure to click within the time limit.
+#   Difficulty increases the challenge by changing the square's
+#   size and spawn location. In multiplayer, players exchange
+#   their best reaction times to determine the round winner.
+#
+# Programmer: Lena Palmieri
+# Date Created: 11/13/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/13/2026 - Created the Reaction minigame with timed
+#                square generation and reaction time tracking.
+#   11/27/2026 - Added difficulty scaling for square size and
+#                spawn location, updated round completion and 
+#                result handling, added multiplayer reaction 
+#                time comparison, fixed current reaction time 
+#                display and
+#                removed the intermediate result waiting screen.
+#   12/4/2026  - Updated multiplayer tie handling and scoring.
+#
+# Preconditions:
+#   - A valid game instance, difficulty value, and random seed
+#     must be provided during initialization.
+#   - Pygame must be initialized before the minigame runs.
+#   - The game surface must have sufficient dimensions to
+#     display the reaction square.
+#   - Multiplayer sessions must have an established network
+#     connection to exchange reaction time results.
+#
+# Postconditions:
+#   - The player completes 10 reaction attempts.
+#   - Successful reaction times are recorded in milliseconds.
+#   - The player's best reaction time is maintained.
+#   - Unsuccessful attempts are recorded as early clicks,
+#     missed clicks, or timeouts.
+#   - In multiplayer, the players' best reaction times are
+#     compared and the game result is updated accordingly.
+#   - The minigame is marked as finished after all rounds
+#     have been completed.
+#
+# Errors:
+#   - Invalid initialization parameters may cause the minigame
+#     to fail during setup.
+#   - Insufficient game surface dimensions may cause errors
+#     when generating random square positions.
+#   - Missing opponent reaction time data may delay or prevent
+#     multiplayer winner determination.
+#   - Network communication failures may prevent reaction
+#     time results from being exchanged.
+#   - Invalid or missing game result objects may prevent
+#     scores from being properly recorded.
+#
+# Major Blocks:
+#   - Initialization: Configures fonts, round counters,
+#     difficulty, timers, and reaction tracking variables.
+#   - Round Management: Starts individual rounds, resets
+#     timers, and determines when the game is complete.
+#   - Square Generation: Creates the reaction square and
+#     adjusts its size and position based on difficulty.
+#   - Multiplayer Management: Exchanges reaction times,
+#     compares player performance, and determines the winner.
+#   - Reaction Time Tracking: Records successful reaction
+#     times and maintains the player's best time.
+#   - Event Handling: Processes mouse clicks and identifies
+#     premature clicks, successful clicks, and missed clicks.
+#   - Update: Manages waiting periods, square appearance,
+#     and reaction timeouts.
+#   - Rendering: Displays round information, current and best
+#     reaction times, the reaction square, and final results.
+# ============================================================
+
 
 import pygame
 import random
@@ -56,6 +131,8 @@ class Reaction(Minigame):
         self.reactionStartTime = None
         self.lastResult = ""
 
+    # Lena Palmieri - 11/27/2026
+    # Added difficulty scaling to change how the square spawns
     def spawnSquare(self):
         width, height = self.game.surface.get_size()
 
@@ -67,22 +144,25 @@ class Reaction(Minigame):
         center_x = width // 2
         center_y = height // 2
 
+        # Hard difficulty spawns the square in diff spots with diff sizes
         if self.difficulty >= 3:
             rand_x = random.randint(max(0, center_x - 300), min(width - self.squareSize, center_x + 300))
             rand_y = random.randint(max(0, center_y - 200), min(height - self.squareSize, center_y + 200))
 
+        # Medium diffculty spawns the square in diff spots with the same size
         elif self.difficulty >= 2:
             rand_x = random.randint(max(0, center_x - 200), min(width - self.squareSize, center_x + 200))
             rand_y = random.randint(max(0, center_y - 100), min(height - self.squareSize, center_y + 100))
 
+        # Easy diffculty spawns the square in the same place with the same size
         else:
             rand_x = center_x - self.squareSize // 2
             rand_y = center_y - self.squareSize // 2
 
         self.square = pygame.Rect(rand_x, rand_y, self.squareSize, self.squareSize)
 
-
-
+    # Lena Palmieri - 11/27/2026
+    # This method now handles the game end and result showing state
     def finishRound(self, result):
         self.lastResult = result
 
@@ -96,11 +176,15 @@ class Reaction(Minigame):
                 self.determineWin()
             self.finish(True)
 
+    # Lena Palmieri - 11/27/2026
+    # Sends the opponents best reaction time to compare and determine winner
     def handleNetMessage(self, message):
         if message.get("type") == "reaction_time":
             self.opponentTime = message.get("time")
             self.determineWin()
 
+    # Lena Palmieri - 11/27/2026
+    # Compares the 2 players reaction times and chooses winner based on fastest time and updates score accordingly
     def determineWin(self):
         if self.bestTime is None or self.opponentTime is None:
             return
@@ -120,6 +204,8 @@ class Reaction(Minigame):
         #remaining tries to force the other player to have less attempts
         #self.finish()
 
+    # Lena Palmieri - 11/27/2026
+    # Fixes bug where previous time is not properly displayed
     def recordTime(self):
         reactionTime = (time.perf_counter() - self.reactionStartTime) * 1000
         self.currentTime = reactionTime
@@ -148,6 +234,8 @@ class Reaction(Minigame):
                 self.failures += 1
                 self.finishRound("Missed the Square!")
 
+    # Lena Palmieri - 11/27/2026
+    # Removes the result state and instead has finishRound() handle ending the game and displaying results
     def update(self, dt):
         if self.state == "waiting":
             self.waitTimer -= dt
@@ -166,6 +254,8 @@ class Reaction(Minigame):
                 self.failures += 1
                 self.finishRound("Too Slow! Time's Up!")
 
+    # Lena Palmieri - 11/27/2026
+    # Removed the 5 second waiting screen in between each round that displays what occured in the previous round and instead displays the previously recorded time and if the square was clicked too early/late no previous time is displayed
     def draw(self, surface):
         surface.fill((30, 30, 50))
 

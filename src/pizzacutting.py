@@ -1,5 +1,52 @@
-# Lena Palmieri - 11/19/26
-# Creates the pizza cutting minigame
+# ============================================================
+# Program: Pizza Cutting Minigame
+# Description:
+#   Implements the Pizza Cutting minigame. The player must
+#   divide a rotating pizza into a specified number of
+#   approximately equal-sized slices by clicking along a
+#   stationary cutting guide. The game calculates the
+#   accuracy of each slice and determines an overall score.
+#
+# Programmer: Lena Palmieri
+# Date Created: 11/19/2026
+# Last Revised: 12/4/2026
+#
+# Revisions:
+#   11/19/2026 - Created the Pizza Cutting minigame, including
+#                pizza rendering, rotation, and cutting mechanics.
+#   12/4/2026  - Updated scoring calculations and integrated
+#                results with the game's result management system.
+#
+# Preconditions:
+#   - A valid game instance must be provided.
+#   - Difficulty must be a valid integer value.
+#   - A random seed must be provided for reproducible slice counts.
+#   - Pygame must be initialized before the minigame is displayed.
+#
+# Postconditions:
+#   - The player completes the required number of cuts.
+#   - Each resulting slice has an individual accuracy score.
+#   - An overall accuracy percentage is calculated and stored.
+#   - The game result is updated and the minigame is finished.
+#
+# Errors:
+#   - Invalid game or difficulty parameters may cause initialization
+#     or gameplay errors.
+#   - Invalid surface dimensions may cause rendering problems.
+#   - Missing or invalid game result objects may prevent score
+#     registration.
+#
+# Major Blocks:
+#   - Initialization: Sets up pizza properties, rotation, scoring,
+#     fonts, and random number generation.
+#   - Pizza Creation: Generates the pizza surface and toppings.
+#   - Game Logic: Determines slice count, records cuts, and
+#     calculates slice accuracy.
+#   - Event Handling: Processes player mouse clicks.
+#   - Update: Controls continuous pizza rotation.
+#   - Rendering: Displays the pizza, cutting guide, instructions,
+#     and final results.
+# ============================================================
 
 import pygame
 import random
